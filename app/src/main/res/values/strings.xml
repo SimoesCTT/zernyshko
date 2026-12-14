@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zernyshko</string>
+    <string name="tagline">Documents, refined to essence</string>
+    <string name="pick_pdf">Open a PDF</string>
+    <string name="recent_files">Recent files</string>
+    <string name="no_files">No files yet</string>
+    <string name="merge_pdfs">Merge PDFs</string>
+    <string name="about_button">About Zernyshko</string>
+
+    <!-- Annotate toolbar -->
+    <string name="tool_move">Move</string>
+    <string name="tool_draw">Draw</string>
+    <string name="tool_marker">Marker</string>
+    <string name="tool_text">Text</string>
+    <string name="tool_redact">Redact</string>
+    <string name="tool_sign">Sign</string>
+
+    <!-- Annotate bottom bar -->
+    <string name="btn_undo">Undo</string>
+    <string name="btn_clear">Clear</string>
+    <string name="btn_apply">Apply</string>
+    <string name="btn_save">Save</string>
+
+    <!-- Annotate status -->
+    <string name="page_indicator">Page %1$d / %2$d</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="toast_saved">Saved</string>
+    <string name="toast_save_failed">Save failed: %1$s</string>
+    <string name="toast_nothing_to_apply">Nothing to apply on this page</string>
+    <string name="toast_no_annotations">No annotations on any page</string>
+    <string name="toast_apply_failed">Apply failed: %1$s</string>
+    <string name="toast_apply_all_failed">Apply all failed: %1$s</string>
+    <string name="toast_file_missing">File missing</string>
+    <string name="toast_pdf_error">PDF error: %1$s</string>
+    <string name="toast_share_failed">Share failed: %1$s</string>
+    <string name="toast_copied">Copied</string>
+    <string name="pages_count">%1$d pages</string>
+
+    <!-- Tool toasts -->
+    <string name="tool_move_toast">Move — pan &amp; pinch</string>
+    <string name="tool_draw_toast">Draw</string>
+    <string name="tool_marker_toast">Marker</string>
+    <string name="tool_text_toast">Text — tap to place</string>
+    <string name="tool_redact_toast">Redact</string>
+    <string name="tool_sign_toast">Sign</string>
+    <string name="tool_applied_toast">Applied — back to Move</string>
+    <string name="tool_applied_all_toast">Applied all — back to Move</string>
+
+    <!-- Text placement -->
+    <string name="text_place_title">Place text on page %1$d</string>
+    <string name="text_hint">Type text</string>
+    <string name="text_place_button">Place</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Apply dialogs -->
+    <string name="apply_title">Apply to page %1$d?</string>
+    <string name="apply_message">This burns annotations into this page.</string>
+    <string name="apply_button">Apply</string>
+    <string name="apply_all_title">Apply all %1$d annotated pages?</string>
+    <string name="apply_all_message">Pages: %1$s</string>
+    <string name="apply_all_button">Apply All</string>
+    <string name="applying_progress">Applying…</string>
+
+    <!-- Ops screen -->
+    <string name="ops_title">Operations — %1$s</string>
+    <string name="ops_working">%1$s: working…</string>
+    <string name="ops_ok">%1$s OK → %2$s</string>
+    <string name="ops_fail">%1$s FAIL: %2$s</string>
+    <string name="ops_saved_to">Saved → %1$s</string>
+    <string name="ops_save_failed">Save failed: %1$s</string>
+    <string name="ops_history_empty">No changes yet</string>
+    <string name="ops_history">History: %1$s</string>
+    <string name="ops_no_changes_yet">No changes yet</string>
+
+    <!-- Split -->
+    <string name="split_title">Split</string>
+    <string name="split_zip">Save all pages as ZIP</string>
+    <string name="split_extract">Extract individual pages…</string>
+    <string name="split_zip_creating">Creating ZIP…</string>
+    <string name="split_zip_saved">ZIP saved → %1$s</string>
+    <string name="split_zip_failed">ZIP save failed: %1$s</string>
+    <string name="split_fail">Split FAIL: %1$s</string>
+
+    <!-- Delete -->
+    <string name="delete_title">Delete pages (total: %1$d)</string>
+    <string name="delete_hint">e.g. 2 or 1,3,5</string>
+    <string name="delete_button">Delete</string>
+
+    <!-- Extract -->
+    <string name="extract_title">Extract pages (total: %1$d)</string>
+    <string name="extract_hint">e.g. 1,3,5-7</string>
+    <string name="extract_button">Extract</string>
+    <string name="invalid_page_range">Invalid page range</string>
+
+    <!-- Merge -->
+    <string name="merge_title">Merge PDFs</string>
+    <string name="merge_add_pdf">Add PDF…</string>
+    <string name="merge_do">Merge</string>
+    <string name="merge_save">Save result to device…</string>
+    <string name="merge_add_two">Add at least 2 PDFs</string>
+    <string name="merge_merging">Merging…</string>
+    <string name="merge_done">Merged → %1$s (%2$d bytes)</string>
+    <string name="merge_fail">Merge FAIL: %1$s</string>
+
+    <!-- OCR -->
+    <string name="ocr_title">OCR — %1$s</string>
+    <string name="ocr_current">OCR current page</string>
+    <string name="ocr_all">OCR all pages</string>
+    <string name="ocr_copy">Copy</string>
+    <string name="ocr_save_txt">Save as .txt…</string>
+    <string name="ocr_running">Running…</string>
+    <string name="ocr_progress">Page %1$d / %2$d</string>
+    <string name="ocr_done_pages">Done — %1$d pages, %2$d chars</string>
+    <string name="ocr_done_chars">Done — %1$d chars</string>
+    <string name="ocr_fail">FAIL: %1$s</string>
+
+    <!-- Share -->
+    <string name="share_chooser">Share PDF</string>
+
+    <!-- Recent menu -->
+    <string name="recent_share">Share</string>
+    <string name="recent_remove">Remove from recent</string>
+    <string name="recent_delete">Delete file</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_body">Zernyshko is a fast, private, on-device PDF editor. Everything works without internet, without cloud, and without ads.\n\nNamed after Tolstoy\'s fable — a tiny seed that holds enormous power.</string>
+
+    <!-- Ops buttons -->
+    <string name="ops_split">Split all pages</string>
+    <string name="ops_rotate90">Rotate 90°</string>
+    <string name="ops_rotate180">Rotate 180°</string>
+    <string name="ops_extract">Extract pages</string>
+    <string name="ops_delete">Delete pages</string>
+    <string name="ops_compress">Compress</string>
+    <string name="ops_annotate">Annotate / Sign</string>
+    <string name="ops_ocr">Extract text (OCR)</string>
+    <string name="ops_open">Open</string>
+    <string name="ops_save">Save current to device…</string>
+
+    <!-- Viewer -->
+    <string name="viewer_share">Share</string>
+    <string name="viewer_ops">Operations</string>
+    <string name="merge_add">Add PDF…</string>
+    <string name="ocr_save">Save as .txt…</string>
+    <string name="ops_undo">Undo</string>
+    <string name="password_title">Password-protected PDF</string>
+    <string name="password_hint">Enter password</string>
+    <string name="password_unlock">Unlock</string>
+    <string name="password_wrong">Wrong password, try again</string>
+    <string name="search_title">Search in PDF</string>
+    <string name="search_hint">Type at least 2 characters</string>
+    <string name="search_searching">Searching…</string>
+    <string name="search_no_results">No results</string>
+    <string name="search_results_count">%1$d results</string>
+    <string name="search_page_label">Page %1$d</string>
+    <string name="page_hint">Page number (1–%1$d)</string>
+    <string name="export_jpg_title">Export page as JPG</string>
+    <string name="export_jpg_button">Export</string>
+    <string name="export_jpg_working">Rendering page…</string>
+    <string name="export_jpg_saved">Saved → %1$s</string>
+    <string name="export_jpg_failed">Export failed: %1$s</string>
+    <string name="image_to_pdf_title">Images to PDF</string>
+    <string name="image_to_pdf_add">Add images…</string>
+    <string name="image_to_pdf_count">Images: %1$d</string>
+    <string name="image_to_pdf_create">Create PDF…</string>
+    <string name="image_to_pdf_working">Combining images…</string>
+    <string name="image_to_pdf_failed">Failed: %1$s</string>
+</resources>

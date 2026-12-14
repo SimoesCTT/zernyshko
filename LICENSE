@@ -1,0 +1,15 @@
+Zernyshko — Proprietary Licence
+
+Copyright (c) 2026 Americo Simoes and Filipe Marzec. All rights reserved.
+
+No part of this source code, brand assets, or distribution may be copied,
+modified, redistributed, used as the basis for a competing product, or
+reverse-engineered to extract proprietary logic without prior written
+permission of the copyright holders.
+
+Third-party libraries keep their own licences (Apache PDFBox and
+AndroidPdfViewer: Apache-2.0; PDFium: BSD-style; ZoomLayout: MIT;
+ML Kit: Google terms; Kotlin/AndroidX: Apache-2.0).
+
+Viewing this repository does not grant any licence to use the software
+beyond evaluation. For licensing enquiries, contact the authors.

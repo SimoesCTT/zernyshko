@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#1F1F1F"
+        android:padding="4dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="4dp">
+
+            <Button
+                android:id="@+id/btnModeMove"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="@string/tool_move"
+                android:textSize="12sp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:maxLines="1"
+                android:layout_marginEnd="4dp"/>
+
+            <Button
+                android:id="@+id/btnModeDraw"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="@string/tool_draw"
+                android:textSize="12sp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:maxLines="1"
+                android:layout_marginEnd="4dp"/>
+
+            <Button
+                android:id="@+id/btnModeHighlight"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="@string/tool_marker"
+                android:textSize="12sp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:maxLines="1"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnModeText"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="@string/tool_text"
+                android:textSize="12sp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:maxLines="1"
+                android:layout_marginEnd="4dp"/>
+
+            <Button
+                android:id="@+id/btnModeRedact"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="@string/tool_redact"
+                android:textSize="12sp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:maxLines="1"
+                android:layout_marginEnd="4dp"/>
+
+            <Button
+                android:id="@+id/btnModeSign"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="@string/tool_sign"
+                android:textSize="12sp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:maxLines="1"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtPageIndicator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="12sp"
+        android:alpha="0.7"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="4dp"
+        android:gravity="center"/>
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#08000000"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="4dp">
+
+        <Button
+            android:id="@+id/btnUndo"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:text="@string/btn_undo"
+            android:textSize="11sp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="2dp"
+            android:maxLines="1"
+            android:layout_marginEnd="4dp"/>
+
+        <Button
+            android:id="@+id/btnClear"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:text="@string/btn_clear"
+            android:textSize="11sp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="2dp"
+            android:maxLines="1"
+            android:layout_marginEnd="4dp"/>
+
+        <Button
+            android:id="@+id/btnApply"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:text="@string/btn_apply"
+            android:textSize="11sp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="2dp"
+            android:maxLines="1"
+            android:layout_marginEnd="4dp"/>
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:text="@string/btn_save"
+            android:textSize="11sp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="2dp"
+            android:maxLines="1"/>
+    </LinearLayout>
+</LinearLayout>

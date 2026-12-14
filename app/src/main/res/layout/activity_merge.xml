@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/merge_title"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:layout_marginBottom="12dp"/>
+
+    <Button android:id="@+id/btnAddPdf" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/merge_add"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerToMerge"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"/>
+
+    <Button android:id="@+id/btnDoMerge" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/merge_do"/>
+
+    <Button android:id="@+id/btnSaveMerged" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/merge_save"/>
+
+    <TextView android:id="@+id/txtMergeResult" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="13sp"/>
+</LinearLayout>

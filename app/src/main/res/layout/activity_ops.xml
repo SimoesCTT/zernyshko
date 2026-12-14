@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/txtHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:alpha="0.7"
+            android:layout_marginBottom="12dp"/>
+
+        <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnSplitAll" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ops_split"/>
+        <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnRotate90" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ops_rotate90"/>
+        <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnRotate180" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ops_rotate180"/>
+        <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnExtract" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ops_extract"/>
+        <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnDelete" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ops_delete"/>
+        <Button
+            android:id="@+id/btnExportJpg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Export page as JPG"/>
+        <Button android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnCompress" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ops_compress"/>
+        <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnOcr" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ops_ocr"/>
+        <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnAnnotate" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ops_annotate"/>
+
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnUndo" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/ops_undo"/>
+            <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnOpenResult" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/ops_open" android:enabled="false"/>
+        </LinearLayout>
+
+        <Button
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp" android:id="@+id/btnSave" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ops_save" android:enabled="false"/>
+
+        <TextView android:id="@+id/txtResult" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textSize="13sp"/>
+    </LinearLayout>
+</ScrollView>
