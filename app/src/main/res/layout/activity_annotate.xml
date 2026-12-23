@@ -95,15 +95,42 @@
         </LinearLayout>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/txtPageIndicator"
+    <!-- Page navigation must stay reachable in every tool mode: in Sign/Draw
+         modes the page view consumes all touches, so swipe paging is
+         impossible and these buttons are the only way to change page. -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="12sp"
-        android:alpha="0.7"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="4dp"
-        android:gravity="center"/>
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="2dp">
+
+        <Button
+            android:id="@+id/btnPrevPage"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:text="◀ Prev"
+            android:textSize="12sp"/>
+
+        <Button
+            android:id="@+id/txtPageIndicator"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:textSize="12sp"
+            android:background="@android:color/transparent"/>
+
+        <Button
+            android:id="@+id/btnNextPage"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:text="Next ▶"
+            android:textSize="12sp"/>
+    </LinearLayout>
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"

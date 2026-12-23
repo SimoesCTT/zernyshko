@@ -9,7 +9,7 @@ import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
-import android.widget.TextView
+import android.text.InputType
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -28,7 +28,9 @@ class AnnotateActivity : AppCompatActivity() {
     private lateinit var src: File
     private lateinit var workingFile: File
     private lateinit var viewPager: ViewPager2
-    private lateinit var txtPageIndicator: TextView
+    private lateinit var txtPageIndicator: Button
+    private lateinit var btnPrevPage: Button
+    private lateinit var btnNextPage: Button
     private lateinit var adapter: PageAdapter
     private var totalPages = 1
     private var currentPage = 0
@@ -66,6 +68,8 @@ class AnnotateActivity : AppCompatActivity() {
 
         viewPager = findViewById(R.id.viewPager)
         txtPageIndicator = findViewById(R.id.txtPageIndicator)
+        btnPrevPage = findViewById(R.id.btnPrevPage)
+        btnNextPage = findViewById(R.id.btnNextPage)
 
         repeat(totalPages) { bitmaps.add(null) }
 
@@ -80,8 +84,12 @@ class AnnotateActivity : AppCompatActivity() {
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 currentPage = position
-                txtPageIndicator.text = "Page ${position + 1} / $totalPages"
+                // Keep the active tool (e.g. Sign) on the newly shown page.
+                drawViews[position]?.currentTool = currentTool
+                updatePageNav()
                 ensurePageRendered(position)
+                ensurePageRendered(position - 1)
+                ensurePageRendered(position + 1)
             }
         })
 
@@ -101,8 +109,53 @@ class AnnotateActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnSave).setOnClickListener { savePdf() }
 
-        txtPageIndicator.text = "Page 1 / $totalPages"
+        btnPrevPage = findViewById(R.id.btnPrevPage)
+        btnNextPage = findViewById(R.id.btnNextPage)
+        btnPrevPage.setOnClickListener { goToPage(currentPage - 1) }
+        btnNextPage.setOnClickListener { goToPage(currentPage + 1) }
+        txtPageIndicator.setOnClickListener { showGoToPageDialog() }
+        updatePageNav()
         ensurePageRendered(0)
+        ensurePageRendered(1)
+    }
+
+
+    /** Jump to a 0-based page, clamped to the document. Works in every
+     *  tool mode, unlike swipe paging which Sign/Draw touch handling blocks. */
+    private fun goToPage(page: Int) {
+        val target = PageNavigation.clampPage(page, totalPages)
+        if (target == currentPage) { updatePageNav(); return }
+        ensurePageRendered(target)
+        viewPager.setCurrentItem(target, true)
+    }
+
+    private fun updatePageNav() {
+        txtPageIndicator.text = "Page ${currentPage + 1} / $totalPages"
+        btnPrevPage.isEnabled = PageNavigation.canGoPrev(currentPage)
+        btnNextPage.isEnabled = PageNavigation.canGoNext(currentPage, totalPages)
+    }
+
+    private fun showGoToPageDialog() {
+        if (totalPages <= 1) return
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = "1–$totalPages"
+            setText((currentPage + 1).toString())
+            setSelection(text.length)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Go to page")
+            .setView(input)
+            .setPositiveButton("Go") { _, _ ->
+                val entered = input.text.toString().toIntOrNull()
+                if (entered == null) {
+                    Toast.makeText(this, "Enter a page number 1–$totalPages", Toast.LENGTH_SHORT).show()
+                } else {
+                    goToPage(PageNavigation.pageIndexForInput(entered, totalPages))
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun ensurePageRendered(page: Int) {
