@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1 — 2026-12-24
+## 1.0.0 — signing page-navigation fix, 2026-12-24 (same version, rebuilt APK)
 - Fix: signing/annotate mode trapped the user on page 1 — the page view consumes all touches in Sign/Draw modes, so swipe paging never reached the pager and there were no page buttons. Added Prev/Next buttons and tap-the-page-indicator go-to-page, usable in every tool mode; the active tool (e.g. Sign) now carries to whichever page you jump to, so any page can be signed.
 
 ## 1.0.0 — 2026-12-15
