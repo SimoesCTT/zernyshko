@@ -134,12 +134,15 @@
             android:textSize="14sp"/>
     </LinearLayout>
 
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/viewPager"
+    <!-- All pages in one vertical list: scroll up/down through the whole
+         document in every tool mode, including Sign. -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/pageList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="#08000000"/>
+        android:scrollbars="vertical"
+        android:background="#333333"/>
 
     <LinearLayout
         android:layout_width="match_parent"

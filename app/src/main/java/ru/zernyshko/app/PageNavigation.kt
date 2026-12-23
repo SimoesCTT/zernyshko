@@ -44,4 +44,18 @@ object PageNavigation {
         if (adx < 1.8f * ady) return 0
         return if (dx < 0) 1 else -1
     }
+
+    /**
+     * In a tool mode (Sign/Draw/...), a long, straight vertical drag is a
+     * scroll through the document, not a stroke. Short or curved strokes
+     * stay strokes. Two-finger drags always scroll (handled in the view).
+     */
+    fun isVerticalScrollDrag(
+        startX: Float, startY: Float, x: Float, y: Float, viewHeight: Int
+    ): Boolean {
+        if (viewHeight <= 0) return false
+        val adx = kotlin.math.abs(x - startX)
+        val ady = kotlin.math.abs(y - startY)
+        return ady > viewHeight * 0.28f && ady > 3f * adx
+    }
 }

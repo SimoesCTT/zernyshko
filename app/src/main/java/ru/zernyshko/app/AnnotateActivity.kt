@@ -13,7 +13,8 @@ import android.text.InputType
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.viewpager2.widget.ViewPager2
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
@@ -27,7 +28,8 @@ class AnnotateActivity : AppCompatActivity() {
     private val scope = MainScope()
     private lateinit var src: File
     private lateinit var workingFile: File
-    private lateinit var viewPager: ViewPager2
+    private lateinit var pageList: RecyclerView
+    private lateinit var layoutManager: LinearLayoutManager
     private lateinit var txtPageIndicator: Button
     private lateinit var btnPrevPage: Button
     private lateinit var btnNextPage: Button
@@ -36,6 +38,10 @@ class AnnotateActivity : AppCompatActivity() {
     private var currentPage = 0
     private var currentTool: ToolMode = ToolMode.NONE
     private val bitmaps = mutableListOf<Bitmap?>()
+    private val aspects = mutableListOf<Float>()
+    private val pageSizes = mutableListOf<Pair<Float, Float>>()
+    /** Annotations per page, surviving view recycling while scrolling. */
+    private val annotations = mutableMapOf<Int, MutableList<Any>>()
     private val drawViews = mutableMapOf<Int, ZoomableDrawView>()
 
     private val createDoc = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -64,33 +70,45 @@ class AnnotateActivity : AppCompatActivity() {
         workingFile = savedInstanceState?.getString("workingFile")?.let { File(it) } ?: src
         supportActionBar?.title = src.name
 
-        PDDocument.load(workingFile).use { totalPages = it.numberOfPages }
+        PDDocument.load(workingFile).use { doc ->
+            totalPages = doc.numberOfPages
+            for (page in doc.pages) {
+                val mb = page.mediaBox
+                pageSizes.add(mb.width to mb.height)
+                aspects.add(if (mb.height > 0) mb.width / mb.height else 0.707f)
+            }
+        }
 
-        viewPager = findViewById(R.id.viewPager)
+        pageList = findViewById(R.id.pageList)
         txtPageIndicator = findViewById(R.id.txtPageIndicator)
         btnPrevPage = findViewById(R.id.btnPrevPage)
         btnNextPage = findViewById(R.id.btnNextPage)
 
-        repeat(totalPages) { bitmaps.add(null) }
+        repeat(totalPages) { bitmaps.add(null); annotations[it] = mutableListOf() }
 
-        adapter = PageAdapter(bitmaps) { idx, view ->
+        adapter = PageAdapter(bitmaps, aspects, annotations) { idx, view ->
             drawViews[idx] = view
             view.currentTool = currentTool
             view.onTextTapListener = { x, y -> runOnUiThread { showTextDialog(idx, view, x, y) } }
-            view.onPageSwipeListener = { dir -> runOnUiThread { goToPage(currentPage + dir) } }
+            view.onScrollRequestListener = { dy -> pageList.scrollBy(0, dy) }
+            // Render every page as it scrolls into view (and its neighbours),
+            // so no page is ever blank.
+            ensurePageRendered(idx)
+            ensurePageRendered(idx + 1)
         }
-        viewPager.adapter = adapter
-        viewPager.offscreenPageLimit = 1
-
-        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                currentPage = position
-                // Keep the active tool (e.g. Sign) on the newly shown page.
-                drawViews[position]?.currentTool = currentTool
-                updatePageNav()
-                ensurePageRendered(position)
-                ensurePageRendered(position - 1)
-                ensurePageRendered(position + 1)
+        layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+        pageList.layoutManager = layoutManager
+        pageList.adapter = adapter
+        pageList.setHasFixedSize(false)
+        pageList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                val first = layoutManager.findFirstVisibleItemPosition()
+                if (first >= 0 && first != currentPage) {
+                    currentPage = first
+                    updatePageNav()
+                }
+                val last = layoutManager.findLastVisibleItemPosition()
+                for (i in first..last + 1) ensurePageRendered(i)
             }
         })
 
@@ -101,8 +119,8 @@ class AnnotateActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnModeRedact).setOnClickListener { setTool(ToolMode.REDACT, "Redact") }
         findViewById<Button>(R.id.btnModeSign).setOnClickListener { setTool(ToolMode.SIGN, "Sign") }
 
-        findViewById<Button>(R.id.btnUndo).setOnClickListener { drawViews[currentPage]?.undo() }
-        findViewById<Button>(R.id.btnClear).setOnClickListener { drawViews[currentPage]?.clear() }
+        findViewById<Button>(R.id.btnUndo).setOnClickListener { annotations[currentPage]?.let { if (it.isNotEmpty()) it.removeAt(it.lastIndex) }; drawViews[currentPage]?.invalidate() }
+        findViewById<Button>(R.id.btnClear).setOnClickListener { annotations[currentPage]?.clear(); drawViews[currentPage]?.invalidate() }
         findViewById<Button>(R.id.btnApply).setOnClickListener { confirmApply() }
         findViewById<Button>(R.id.btnApply).setOnLongClickListener {
             confirmApplyAll()
@@ -118,6 +136,7 @@ class AnnotateActivity : AppCompatActivity() {
         updatePageNav()
         ensurePageRendered(0)
         ensurePageRendered(1)
+        ensurePageRendered(2)
     }
 
 
@@ -126,18 +145,16 @@ class AnnotateActivity : AppCompatActivity() {
     private fun goToPage(page: Int) {
         val target = PageNavigation.clampPage(page, totalPages)
         // Apply immediately and synchronously: update our own page state
-        // first, then jump the pager without smooth-scroll animation, so
+        // first, then scroll the page list to it, so
         // the page actually changes even if onPageSelected is delayed or
-        // the animation would be interrupted by the signing touch handler.
+        // it works in Sign mode too.
         currentPage = target
         drawViews[target]?.currentTool = currentTool
         updatePageNav()
         ensurePageRendered(target)
         ensurePageRendered(target - 1)
         ensurePageRendered(target + 1)
-        if (viewPager.currentItem != target) {
-            viewPager.setCurrentItem(target, false)
-        }
+        layoutManager.scrollToPositionWithOffset(target, 0)
     }
 
     private fun updatePageNav() {
@@ -214,8 +231,7 @@ class AnnotateActivity : AppCompatActivity() {
     }
 
     private fun confirmApply() {
-        val view = drawViews[currentPage]
-        if (view == null || !view.hasContent()) {
+        if (annotations[currentPage].isNullOrEmpty()) {
             Toast.makeText(this, "Nothing to apply on this page", Toast.LENGTH_SHORT).show(); return
         }
         AlertDialog.Builder(this)
@@ -227,7 +243,7 @@ class AnnotateActivity : AppCompatActivity() {
     }
 
     private fun applyPage(pageIndex: Int) {
-        val view = drawViews[pageIndex] ?: return
+        val items = annotations[pageIndex]?.toList() ?: return
         val progress = ProgressDialog(this).apply {
             setMessage("Applying…"); setCancelable(false); show()
         }
@@ -241,14 +257,14 @@ class AnnotateActivity : AppCompatActivity() {
                     val canvas = android.graphics.Canvas(annotated)
                     canvas.drawBitmap(renderBmp, 0f, 0f, null)
 
-                    // Scale canvas to match stroke coords (which are in pdfBitmap space) to renderBmp space.
-                    val bmp = view.pdfBitmap
-                    if (bmp != null) {
-                        val sx = renderBmp.width.toFloat() / bmp.width.toFloat()
-                        val sy = renderBmp.height.toFloat() / bmp.height.toFloat()
+                    // Stroke coords are in scale-1.5 bitmap space; map to render space.
+                    run {
+                        val (pw, ph) = pageSizes.getOrElse(pageIndex) { 612f to 792f }
+                        val sx = renderBmp.width.toFloat() / (pw * 1.5f)
+                        val sy = renderBmp.height.toFloat() / (ph * 1.5f)
                         canvas.save()
                         canvas.scale(sx, sy)
-                        for (item in view.getStrokes()) {
+                        for (item in items) {
                             when (item) {
                                 is ZoomableDrawView.Stroke -> canvas.drawPath(item.path, item.paint)
                                 is ZoomableDrawView.HighlightItem -> canvas.drawRect(item.rect, item.paint)
@@ -263,7 +279,7 @@ class AnnotateActivity : AppCompatActivity() {
                     PDDocument.load(sourceAtStart).use { doc ->
                         val page = doc.pages[pageIndex]
                         val mb = page.mediaBox
-                        val sc = view.getStrokes().mapNotNull { st -> if (st is ZoomableDrawView.Stroke) java.lang.String.format("#%08X", st.paint.color) else null }
+                        val sc = items.mapNotNull { st -> if (st is ZoomableDrawView.Stroke) java.lang.String.format("#%08X", st.paint.color) else null }
                         android.util.Log.d("ZernyshkoAnnotate", "STROKE COLORS: $sc")
                         val cpx = annotated.getPixel(annotated.width/2, annotated.height/2)
                         android.util.Log.d("ZernyshkoAnnotate", "CENTER PIXEL: #%08X".format(cpx))
@@ -282,7 +298,7 @@ class AnnotateActivity : AppCompatActivity() {
                 }
                 workingFile = newFile
                 Log.d("ZernyshkoAnnotate", "ASSIGNED workingFile=${workingFile.absolutePath} size=${workingFile.length()}")
-                view.clear()
+                annotations[pageIndex]?.clear()
                 bitmaps[pageIndex] = null
                 ensurePageRendered(pageIndex)
                 setTool(ToolMode.NONE, "Applied — back to Move")
@@ -297,7 +313,7 @@ class AnnotateActivity : AppCompatActivity() {
 
 
     private fun confirmApplyAll() {
-        val pagesWithContent = drawViews.filter { it.value.hasContent() }.keys.sorted()
+        val pagesWithContent = annotations.filter { it.value.isNotEmpty() }.keys.sorted()
         if (pagesWithContent.isEmpty()) {
             Toast.makeText(this, "No annotations on any page", Toast.LENGTH_SHORT).show(); return
         }
@@ -318,17 +334,17 @@ class AnnotateActivity : AppCompatActivity() {
                 var wf = workingFile
                 withContext(Dispatchers.IO) {
                     for (pageIndex in pages) {
-                        val view = drawViews[pageIndex] ?: continue
+                        val items = annotations[pageIndex]?.toList() ?: continue
                         val renderBmp = PdfOcr.renderPage(this@AnnotateActivity, wf, pageIndex, scale = 2f)
                         val annotated = Bitmap.createBitmap(renderBmp.width, renderBmp.height, Bitmap.Config.ARGB_8888)
                         val canvas = android.graphics.Canvas(annotated)
                         canvas.drawBitmap(renderBmp, 0f, 0f, null)
-                        val bmp = view.pdfBitmap
-                        if (bmp != null) {
-                            val sx = renderBmp.width.toFloat() / bmp.width.toFloat()
-                            val sy = renderBmp.height.toFloat() / bmp.height.toFloat()
+                        run {
+                            val (pw, ph) = pageSizes.getOrElse(pageIndex) { 612f to 792f }
+                            val sx = renderBmp.width.toFloat() / (pw * 1.5f)
+                            val sy = renderBmp.height.toFloat() / (ph * 1.5f)
                             canvas.save(); canvas.scale(sx, sy)
-                            for (item in view.getStrokes()) {
+                            for (item in items) {
                                 when (item) {
                                     is ZoomableDrawView.Stroke -> canvas.drawPath(item.path, item.paint)
                                     is ZoomableDrawView.HighlightItem -> canvas.drawRect(item.rect, item.paint)
@@ -356,7 +372,7 @@ class AnnotateActivity : AppCompatActivity() {
                 }
                 workingFile = wf
                 for (p in pages) {
-                    drawViews[p]?.clear()
+                    annotations[p]?.clear()
                     bitmaps[p] = null
                 }
                 // Notify adapter items to re-render

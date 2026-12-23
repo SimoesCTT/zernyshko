@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ru.zernyshko.app.ZoomableDrawView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/zoomDrawView"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"/>
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="#FFFFFF">
+
+    <ru.zernyshko.app.ZoomableDrawView
+        android:id="@+id/zoomDrawView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+
+    <TextView
+        android:id="@+id/txtPageLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:background="#AA1F1F1F"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"/>
+</FrameLayout>

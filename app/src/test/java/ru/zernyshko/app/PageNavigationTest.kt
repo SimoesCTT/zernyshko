@@ -44,6 +44,14 @@ class PageNavigationTest {
         assertEquals(1, PageNavigation.pageSwipeDirection(980f, 500f, 800f, 505f, 1000, 1200))
         assertEquals(-1, PageNavigation.pageSwipeDirection(20f, 500f, 200f, 495f, 1000, 1200))
     }
+    @Test fun longStraightVerticalDragScrollsInSignMode() {
+        // Scroll through all pages while signing: long straight vertical
+        // drag scrolls; short/curved signature strokes do not.
+        assertTrue(PageNavigation.isVerticalScrollDrag(500f, 800f, 520f, 300f, 1400))
+        assertTrue(PageNavigation.isVerticalScrollDrag(500f, 300f, 480f, 900f, 1400))
+        assertFalse(PageNavigation.isVerticalScrollDrag(500f, 500f, 560f, 650f, 1400))
+        assertFalse(PageNavigation.isVerticalScrollDrag(300f, 500f, 700f, 900f, 1400))
+    }
     @Test fun singlePageDocHasNowhereToGo() {
         assertFalse(PageNavigation.canGoPrev(0))
         assertFalse(PageNavigation.canGoNext(0, 1))
