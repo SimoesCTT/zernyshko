@@ -77,6 +77,7 @@ class AnnotateActivity : AppCompatActivity() {
             drawViews[idx] = view
             view.currentTool = currentTool
             view.onTextTapListener = { x, y -> runOnUiThread { showTextDialog(idx, view, x, y) } }
+            view.onPageSwipeListener = { dir -> runOnUiThread { goToPage(currentPage + dir) } }
         }
         viewPager.adapter = adapter
         viewPager.offscreenPageLimit = 1

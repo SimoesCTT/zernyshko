@@ -103,33 +103,35 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
+        android:background="#1F1F1F"
         android:paddingHorizontal="4dp"
-        android:paddingVertical="2dp">
+        android:paddingVertical="4dp">
 
         <Button
             android:id="@+id/btnPrevPage"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:minWidth="0dp"
+            android:layout_height="48dp"
+            android:minWidth="88dp"
             android:text="◀ Prev"
-            android:textSize="12sp"/>
+            android:textSize="14sp"/>
 
         <Button
             android:id="@+id/txtPageIndicator"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:minWidth="0dp"
-            android:textSize="12sp"
+            android:textSize="14sp"
+            android:textColor="#FFFFFF"
             android:background="@android:color/transparent"/>
 
         <Button
             android:id="@+id/btnNextPage"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:minWidth="0dp"
+            android:layout_height="48dp"
+            android:minWidth="88dp"
             android:text="Next ▶"
-            android:textSize="12sp"/>
+            android:textSize="14sp"/>
     </LinearLayout>
 
     <androidx.viewpager2.widget.ViewPager2

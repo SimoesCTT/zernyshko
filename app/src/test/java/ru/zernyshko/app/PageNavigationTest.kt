@@ -22,6 +22,21 @@ class PageNavigationTest {
         assertEquals(0, PageNavigation.pageIndexForInput(0, 5))
         assertEquals(4, PageNavigation.pageIndexForInput(500, 5))
     }
+    @Test fun fastHorizontalFlickTurnsPageInSignMode() {
+        // Swipe left = next page, swipe right = previous page.
+        assertEquals(1, PageNavigation.pageSwipeDirection(800f, 500f, 450f, 520f, 1000, 220))
+        assertEquals(-1, PageNavigation.pageSwipeDirection(200f, 500f, 550f, 480f, 1000, 220))
+    }
+    @Test fun signatureStrokesAreNotPageSwipes() {
+        // Short stroke, slow long stroke, and vertical stroke stay strokes.
+        assertEquals(0, PageNavigation.pageSwipeDirection(400f, 500f, 520f, 510f, 1000, 200))
+        assertEquals(0, PageNavigation.pageSwipeDirection(700f, 500f, 300f, 510f, 1000, 1500))
+        assertEquals(0, PageNavigation.pageSwipeDirection(500f, 300f, 530f, 700f, 1000, 200))
+    }
+    @Test fun edgeDragTurnsPageEvenWhenSlow() {
+        assertEquals(1, PageNavigation.pageSwipeDirection(980f, 500f, 860f, 505f, 1000, 1200))
+        assertEquals(-1, PageNavigation.pageSwipeDirection(20f, 500f, 140f, 495f, 1000, 1200))
+    }
     @Test fun singlePageDocHasNowhereToGo() {
         assertFalse(PageNavigation.canGoPrev(0))
         assertFalse(PageNavigation.canGoNext(0, 1))

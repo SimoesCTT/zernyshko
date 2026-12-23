@@ -28,6 +28,8 @@ class ZoomableDrawView @JvmOverloads constructor(
     var currentTool: ToolMode = ToolMode.NONE
         set(v) { field = v; invalidate() }
     var onTextTapListener: ((Float, Float) -> Unit)? = null
+    /** Called with +1/-1 when a page-turn swipe is detected in a tool mode. */
+    var onPageSwipeListener: ((Int) -> Unit)? = null
 
     private val matrix = Matrix()
     private var scale = 1.0f
@@ -41,6 +43,10 @@ class ZoomableDrawView @JvmOverloads constructor(
     private var currentPath = Path()
     private var touchStartX = 0f
     private var touchStartY = 0f
+    private var downViewX = 0f
+    private var downViewY = 0f
+    private var downTimeMs = 0L
+    private var pageSwipeFired = false
     private var currentRect = RectF()
 
     private val drawPaint = Paint().apply {
@@ -133,12 +139,32 @@ class ZoomableDrawView @JvmOverloads constructor(
                 }
                 touchStartX = lx
                 touchStartY = ly
+                downViewX = event.x
+                downViewY = event.y
+                downTimeMs = event.eventTime
+                pageSwipeFired = false
                 currentPath = Path().apply { moveTo(lx, ly) }
                 currentRect.set(lx, ly, lx, ly)
                 invalidate()
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
+                if (pageSwipeFired) return true
+                // Page-turn swipe: fast horizontal flick or edge drag.
+                // Cancels the in-progress stroke so swiping never signs.
+                val dir = PageNavigation.pageSwipeDirection(
+                    downViewX, downViewY, event.x, event.y, width,
+                    event.eventTime - downTimeMs
+                )
+                if (dir != 0 && onPageSwipeListener != null) {
+                    pageSwipeFired = true
+                    currentPath = Path()
+                    currentRect = RectF()
+                    parent?.requestDisallowInterceptTouchEvent(false)
+                    onPageSwipeListener?.invoke(dir)
+                    invalidate()
+                    return true
+                }
                 when (currentTool) {
                     ToolMode.DRAW, ToolMode.SIGN -> currentPath.lineTo(lx, ly)
                     ToolMode.HIGHLIGHT, ToolMode.REDACT -> currentRect.set(
@@ -150,7 +176,8 @@ class ZoomableDrawView @JvmOverloads constructor(
                 invalidate()
                 return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_UP -> {
+                if (pageSwipeFired) { pageSwipeFired = false; return true }
                 when (currentTool) {
                     ToolMode.DRAW -> strokes.add(Stroke(Path(currentPath), newPaint(Color.RED, 5f)))
                     ToolMode.SIGN -> strokes.add(Stroke(Path(currentPath), newPaint(Color.BLACK, 10f)))
@@ -158,6 +185,14 @@ class ZoomableDrawView @JvmOverloads constructor(
                     ToolMode.REDACT -> strokes.add(RedactItem(RectF(currentRect), newPaintFill(Color.BLACK)))
                     else -> {}
                 }
+                currentPath = Path()
+                currentRect = RectF()
+                invalidate()
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                // Never commit a stroke for a cancelled touch (e.g. paging).
+                pageSwipeFired = false
                 currentPath = Path()
                 currentRect = RectF()
                 invalidate()
