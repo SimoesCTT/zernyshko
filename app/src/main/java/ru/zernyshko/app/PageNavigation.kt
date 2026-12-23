@@ -16,27 +16,32 @@ object PageNavigation {
         clampPage(entered - 1, totalPages)
 
     /**
-     * Decide whether a touch drag in Draw/Sign mode is a page-turn swipe
-     * rather than a signature/annotation stroke. A page swipe is a fast,
-     * long, near-horizontal flick, or a horizontal drag starting at a
-     * screen edge. Slow/short/curved strokes stay strokes.
-     * Returns +1 (next page), -1 (previous page), or 0 (not a swipe).
+     * Decide whether a touch drag in Draw/Sign mode is a normal page-turn
+     * drag rather than a signature/annotation stroke.
+     *
+     * Speed and start position deliberately do not matter: a slow,
+     * deliberate horizontal drag anywhere on the page turns the page, just
+     * like ordinary paging. The drag must travel a clear distance (the
+     * larger of four touch-slops or 14% of the view width) and stay
+     * horizontally dominant, so short, vertical and diagonal/curved
+     * signature strokes remain strokes. ZoomableDrawView additionally
+     * direction-locks a stroke that starts out vertical/curved, so such a
+     * stroke can never turn into a page drag halfway through.
+     * Returns +1 (next page), -1 (previous page), or 0 (not a page drag).
      * Coordinates are view pixels.
      */
     fun pageSwipeDirection(
         startX: Float, startY: Float, x: Float, y: Float,
-        viewWidth: Int, elapsedMs: Long
+        viewWidth: Int, elapsedMs: Long, touchSlopPx: Float = 24f
     ): Int {
         if (viewWidth <= 0) return 0
         val dx = x - startX
         val dy = y - startY
         val adx = kotlin.math.abs(dx)
         val ady = kotlin.math.abs(dy)
-        if (adx < 2.5f * ady) return 0
-        val edgeStart = startX < 56f || startX > viewWidth - 56f
-        val fastFlick = elapsedMs in 1..500 && adx >= maxOf(140f, viewWidth * 0.22f)
-        val edgeDrag = edgeStart && adx >= 80f
-        if (!fastFlick && !edgeDrag) return 0
+        val threshold = maxOf(touchSlopPx * 4f, viewWidth * 0.14f)
+        if (adx < threshold) return 0
+        if (adx < 1.8f * ady) return 0
         return if (dx < 0) 1 else -1
     }
 }

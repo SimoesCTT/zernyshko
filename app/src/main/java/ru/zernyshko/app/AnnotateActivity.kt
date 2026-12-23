@@ -125,9 +125,19 @@ class AnnotateActivity : AppCompatActivity() {
      *  tool mode, unlike swipe paging which Sign/Draw touch handling blocks. */
     private fun goToPage(page: Int) {
         val target = PageNavigation.clampPage(page, totalPages)
-        if (target == currentPage) { updatePageNav(); return }
+        // Apply immediately and synchronously: update our own page state
+        // first, then jump the pager without smooth-scroll animation, so
+        // the page actually changes even if onPageSelected is delayed or
+        // the animation would be interrupted by the signing touch handler.
+        currentPage = target
+        drawViews[target]?.currentTool = currentTool
+        updatePageNav()
         ensurePageRendered(target)
-        viewPager.setCurrentItem(target, true)
+        ensurePageRendered(target - 1)
+        ensurePageRendered(target + 1)
+        if (viewPager.currentItem != target) {
+            viewPager.setCurrentItem(target, false)
+        }
     }
 
     private fun updatePageNav() {

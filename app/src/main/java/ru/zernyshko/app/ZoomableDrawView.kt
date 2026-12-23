@@ -12,6 +12,7 @@ import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
+import android.view.ViewConfiguration
 import android.view.View
 
 class ZoomableDrawView @JvmOverloads constructor(
@@ -47,6 +48,9 @@ class ZoomableDrawView @JvmOverloads constructor(
     private var downViewY = 0f
     private var downTimeMs = 0L
     private var pageSwipeFired = false
+    /** True once a touch is direction-locked as a stroke (started vertical/curved). */
+    private var strokeDirectionLocked = false
+    private val touchSlopPx = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private var currentRect = RectF()
 
     private val drawPaint = Paint().apply {
@@ -143,6 +147,7 @@ class ZoomableDrawView @JvmOverloads constructor(
                 downViewY = event.y
                 downTimeMs = event.eventTime
                 pageSwipeFired = false
+                strokeDirectionLocked = false
                 currentPath = Path().apply { moveTo(lx, ly) }
                 currentRect.set(lx, ly, lx, ly)
                 invalidate()
@@ -150,11 +155,22 @@ class ZoomableDrawView @JvmOverloads constructor(
             }
             MotionEvent.ACTION_MOVE -> {
                 if (pageSwipeFired) return true
-                // Page-turn swipe: fast horizontal flick or edge drag.
-                // Cancels the in-progress stroke so swiping never signs.
-                val dir = PageNavigation.pageSwipeDirection(
+                // Normal page drag: any deliberate horizontal drag, slow or
+                // fast, anywhere on the page turns the page. Cancels the
+                // in-progress stroke so paging never signs. A stroke that
+                // starts vertical/curved direction-locks first and can
+                // never become a page drag.
+                val dragDx = event.x - downViewX
+                val dragDy = event.y - downViewY
+                if (!strokeDirectionLocked &&
+                    kotlin.math.abs(dragDy) > touchSlopPx &&
+                    kotlin.math.abs(dragDy) >= kotlin.math.abs(dragDx)
+                ) {
+                    strokeDirectionLocked = true
+                }
+                val dir = if (strokeDirectionLocked) 0 else PageNavigation.pageSwipeDirection(
                     downViewX, downViewY, event.x, event.y, width,
-                    event.eventTime - downTimeMs
+                    event.eventTime - downTimeMs, touchSlopPx
                 )
                 if (dir != 0 && onPageSwipeListener != null) {
                     pageSwipeFired = true
@@ -177,7 +193,7 @@ class ZoomableDrawView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_UP -> {
-                if (pageSwipeFired) { pageSwipeFired = false; return true }
+                if (pageSwipeFired) { pageSwipeFired = false; strokeDirectionLocked = false; return true }
                 when (currentTool) {
                     ToolMode.DRAW -> strokes.add(Stroke(Path(currentPath), newPaint(Color.RED, 5f)))
                     ToolMode.SIGN -> strokes.add(Stroke(Path(currentPath), newPaint(Color.BLACK, 10f)))
@@ -193,6 +209,7 @@ class ZoomableDrawView @JvmOverloads constructor(
             MotionEvent.ACTION_CANCEL -> {
                 // Never commit a stroke for a cancelled touch (e.g. paging).
                 pageSwipeFired = false
+                strokeDirectionLocked = false
                 currentPath = Path()
                 currentRect = RectF()
                 invalidate()
