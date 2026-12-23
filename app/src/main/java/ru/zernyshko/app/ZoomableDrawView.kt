@@ -304,7 +304,6 @@ class ZoomableDrawView @JvmOverloads constructor(
     }
 
     fun hasContent(): Boolean = strokes.isNotEmpty()
-    fun getStrokes(): List<Any> = strokes
 
     /** Burn all annotations onto a copy of the bitmap at native resolution. */
     fun getAnnotatedBitmap(): Bitmap? {
